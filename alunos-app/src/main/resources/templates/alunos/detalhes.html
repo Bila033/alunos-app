@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{alunos/fragments/head :: head('Detalhes do Aluno')}"></head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1>Detalhes do Aluno</h1>
+            <a th:href="@{/alunos}" class="btn btn-secondary">← Voltar</a>
+        </div>
+
+        <div class="detail-card">
+            <div class="detail-avatar">
+                <span th:text="${#strings.substring(aluno.nome, 0, 1)}">A</span>
+            </div>
+
+            <div class="detail-info">
+                <div class="detail-row">
+                    <span class="detail-label">Nome</span>
+                    <span class="detail-value" th:text="${aluno.nome}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">E-mail</span>
+                    <span class="detail-value" th:text="${aluno.email}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Curso</span>
+                    <span class="detail-value" th:text="${aluno.curso}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Data de Nascimento</span>
+                    <span class="detail-value" th:text="${#temporals.format(aluno.dataNascimento, 'dd/MM/yyyy')}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Data de Cadastro</span>
+                    <span class="detail-value" th:text="${#temporals.format(aluno.dataCadastro, 'dd/MM/yyyy')}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status</span>
+                    <span th:if="${aluno.ativo}" class="status status-ativo">Ativo</span>
+                    <span th:unless="${aluno.ativo}" class="status status-inativo">Inativo</span>
+                </div>
+            </div>
+
+            <div class="detail-actions">
+                <a th:href="@{/alunos/editar/{id}(id=${aluno.id})}" class="btn btn-primary">Editar</a>
+                <a th:href="@{/alunos/status/{id}(id=${aluno.id})}"
+                   class="btn"
+                   th:classappend="${aluno.ativo} ? ' btn-warning' : ' btn-success'"
+                   th:text="${aluno.ativo} ? 'Desativar' : 'Ativar'"></a>
+                <form th:action="@{/alunos/excluir/{id}(id=${aluno.id})}" method="post" style="display:inline;"
+                      onsubmit="return confirm('Tem certeza que deseja excluir este aluno?');">
+                    <button type="submit" class="btn btn-danger">Excluir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

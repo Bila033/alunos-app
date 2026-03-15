@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{alunos/fragments/head :: head('Cadastro de Alunos')}"></head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1>Cadastro de Alunos</h1>
+            <a th:href="@{/alunos/novo}" class="btn btn-primary">+ Novo Aluno</a>
+        </div>
+
+        <div class="alert alert-success" th:if="${mensagem}">
+            <span th:text="${mensagem}"></span>
+        </div>
+        <div class="alert alert-danger" th:if="${mensagemErro}">
+            <span th:text="${mensagemErro}"></span>
+        </div>
+
+        <p class="counter">
+            Você tem <strong th:text="${totalAlunos}"></strong> aluno(s) cadastrado(s)
+            (<span th:text="${totalAtivos}"></span> ativo(s),
+            <span th:text="${totalInativos}"></span> inativo(s))
+        </p>
+
+        <div class="filter-links">
+            <a th:href="@{/alunos}"
+               class="btn btn-filter"
+               th:classappend="${filtroAtivo == 'todos'} ? ' active' : ''">Todos</a>
+            <a th:href="@{/alunos(filtro='ativos')}"
+               class="btn btn-filter"
+               th:classappend="${filtroAtivo == 'ativos'} ? ' active' : ''">Ativos</a>
+            <a th:href="@{/alunos(filtro='inativos')}"
+               class="btn btn-filter"
+               th:classappend="${filtroAtivo == 'inativos'} ? ' active' : ''">Inativos</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(alunos)}" class="empty-message">
+            <p>Nenhum aluno encontrado.</p>
+        </div>
+
+        <table th:if="${!#lists.isEmpty(alunos)}" class="table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Curso</th>
+                    <th>Nascimento</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="aluno : ${alunos}" th:classappend="${!aluno.ativo} ? ' row-inativo' : ''">
+                    <td th:text="${aluno.nome}"></td>
+                    <td th:text="${aluno.email}"></td>
+                    <td th:text="${aluno.curso}"></td>
+                    <td th:text="${#temporals.format(aluno.dataNascimento, 'dd/MM/yyyy')}"></td>
+                    <td>
+                        <span th:if="${aluno.ativo}" class="status status-ativo">Ativo</span>
+                        <span th:unless="${aluno.ativo}" class="status status-inativo">Inativo</span>
+                    </td>
+                    <td class="actions">
+                        <a th:href="@{/alunos/detalhes/{id}(id=${aluno.id})}" class="btn btn-info btn-sm">Ver</a>
+                        <a th:href="@{/alunos/editar/{id}(id=${aluno.id})}" class="btn btn-secondary btn-sm">Editar</a>
+                        <a th:href="@{/alunos/status/{id}(id=${aluno.id})}"
+                           class="btn btn-sm"
+                           th:classappend="${aluno.ativo} ? ' btn-warning' : ' btn-success'"
+                           th:text="${aluno.ativo} ? 'Desativar' : 'Ativar'"></a>
+                        <form th:action="@{/alunos/excluir/{id}(id=${aluno.id})}" method="post" style="display:inline;"
+                              onsubmit="return confirm('Tem certeza que deseja excluir este aluno?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
